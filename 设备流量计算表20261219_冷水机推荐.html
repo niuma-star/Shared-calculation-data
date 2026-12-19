@@ -1,0 +1,189 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设备流量计算 × 冷水机推荐 20261219</title>
+<style>
+:root{--head:#5E7A61;--body:#3A4A3C;--zebra:#F0F5F0;--input:#FFF2CC;--hair:#D8E3D8;--note:#7F7F7F;--bg:#FAFBF9;--card:#FFFFFF;--ok:#2E7D32;--warn:#C62828}
+*{box-sizing:border-box}
+body{font-family:"微软雅黑","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--body);margin:0;font-size:14px}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 20px 8px}
+header h1{font-size:22px;margin:0 0 6px}
+.src{color:var(--note);font-size:12px;margin-bottom:16px;line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--hair)}
+.inputs label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;margin-bottom:8px}
+.inputs input,.inputs select{background:var(--input);border:1px solid var(--hair);border-radius:6px;padding:6px 8px;font-size:13px;width:140px;text-align:right;font-family:inherit;color:var(--body)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border:1px solid var(--hair);padding:6px 8px;vertical-align:middle}
+.steps th,.lib th{background:var(--head);color:#fff;font-weight:600;text-align:center}
+.steps td:first-child{text-align:center;font-weight:700;color:var(--head);width:44px}
+.steps td:nth-child(3){font-weight:700;text-align:center;background:var(--zebra);white-space:nowrap}
+.steps tbody tr:nth-child(even) td{background:#F7FAF7}
+.steps tbody tr:nth-child(even) td:nth-child(3){background:var(--zebra)}
+.model{font-size:19px;font-weight:700;color:var(--head);background:var(--zebra);border:1px solid var(--hair);border-radius:8px;padding:10px 14px;margin-bottom:10px;word-break:break-all}
+.badges{margin-bottom:10px}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;margin-right:8px;border:1px solid var(--hair);background:#fff}
+.badge.ok{background:#E8F0E8;color:var(--ok);border-color:#C4D6C4}
+.badge.bad{background:#FDECEA;color:var(--warn);border-color:#EFC9C4}
+.specs th{background:var(--zebra);color:var(--body);width:19%;text-align:left;font-weight:600}
+.specs td{width:31%}
+.tf{font-size:13px;margin:10px 0 6px}
+.chk{font-size:12px;color:var(--note);margin-top:6px;line-height:1.7}
+.otherbox{background:var(--input);border:1px solid var(--hair);border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.9}
+.tips{font-size:11.5px;color:var(--note);line-height:1.8;margin-top:10px}
+.tblwrap{overflow-x:auto}
+.lib td{text-align:center}
+.lib td:last-child{text-align:left}
+.lib tbody tr:nth-child(even){background:var(--zebra)}
+footer{font-size:12px;color:var(--note);padding:4px 4px 24px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>冷却水流量计算 × 冷水机实时推荐</h1>
+<div class="src">数据来源：特域机电 teyu.com.cn / teyuchiller.com ＋ 同飞股份 tonfy.com（官网实抓，采集 2026-12-19）｜ 黄色格 = 输入，改动实时重算｜当前示例：6kW 光纤激光切割机</div>
+</header>
+
+<div class="grid">
+<section class="card">
+<h2>一、输入与推导计算（稳态热平衡）</h2>
+<div class="inputs">
+<label>激光器类型 <select id="type"><option>光纤</option><option>CO2</option><option>手持焊</option></select></label>
+<label>激光额定功率 P<sub>out</sub>（kW）<input id="pout" type="number" value="6" step="0.5" min="0.1"></label>
+<label>光电转换效率 η<input id="eta" type="number" value="0.30" step="0.01" min="0.05" max="0.60"></label>
+<label>供回水温差 ΔT（℃）<input id="dT" type="number" value="5" step="1" min="1" max="10"></label>
+<label>安全余量系数 k<input id="k" type="number" value="1.2" step="0.1" min="1" max="1.5"></label>
+</div>
+<table class="steps">
+<thead><tr><th>步骤</th><th>公式</th><th>结果</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>S0</td><td>电输入 P<sub>in</sub> = P<sub>out</sub> ÷ η</td><td id="r0">—</td><td>电输入中除光输出外全部变热，由水路带走</td></tr>
+<tr><td>S1</td><td>热负荷 Q<sub>热</sub> = P<sub>out</sub>×(1−η) ÷ η</td><td id="r1">—</td><td>粗估：只知功率时 Q<sub>热</sub> ≈ 2×P<sub>out</sub>（η≈33%）</td></tr>
+<tr><td>S2</td><td>质量流量 ṁ = Q<sub>热</sub>×1000 ÷ (4186×ΔT)</td><td id="r2">—</td><td>稳态热平衡：Q = ṁ·c<sub>p</sub>·ΔT，c<sub>p</sub>=4186 J/(kg·℃)</td></tr>
+<tr><td>S3</td><td>体积流量 V = ṁ×60 ＝ Q<sub>热</sub>(W) ÷ (69.8×ΔT)</td><td id="r3">—</td><td>69.8 = c<sub>p</sub>/60 = 4186/60；水 ρ≈1 kg/L</td></tr>
+<tr><td>S4</td><td>设计流量 V<sub>d</sub> = V × k</td><td id="r4">—</td><td>冷水机额定流量 ≥ 此值（铭牌为低扬程值）</td></tr>
+<tr><td>S5</td><td>选型制冷量 Q<sub>c</sub> = Q<sub>热</sub> × k</td><td id="r5">—</td><td>制冷量与流量为双约束，选型须同时满足</td></tr>
+</tbody>
+</table>
+<div class="tips">口算基准：ΔT=5℃ 时每 1 kW 热负荷 ≈ 2.9 L/min，V ∝ 1/ΔT（ΔT 减半流量翻倍）｜乙二醇防冻液：c<sub>p</sub> 降至约 3.6~3.9 kJ/(kg·℃)，流量放大约 10%（常数→约 63）｜水温 22~25℃ 恒温（SOP），供水须高于露点防结露｜水冷切割头热负荷并入 Q<sub>热</sub>，风冷头不必</div>
+</section>
+
+<section class="card">
+<h2>二、冷水机实时推荐（自动联动）</h2>
+<div id="fiberBox">
+<div class="model" id="mName">—</div>
+<div class="badges"><span class="badge" id="bFlow">—</span><span class="badge ok">档位 = 适配功率 ✓</span></div>
+<table class="specs">
+<tr><th>电源</th><td id="s_v">—</td><th>整机额定功率（kW·耗电）</th><td id="s_p">—</td></tr>
+<tr><th>水泵功率（kW）</th><td id="s_pu">—</td><th>水箱（L）</th><td id="s_tk">—</td></tr>
+<tr><th>最大扬程（m）</th><td id="s_hd">—</td><th>低温端流量（L/min）</th><td id="s_lo">—</td></tr>
+<tr><th>高温端额定流量（L/min）</th><td id="s_hi">—</td><th>备注</th><td id="s_nt">—</td></tr>
+</table>
+<div class="tf">推荐 · 同飞：<b id="mTf">—</b></div>
+<div class="chk" id="cHead">—</div>
+<div class="chk" id="cCool">—</div>
+</div>
+<div id="otherBox" class="otherbox" style="display:none"></div>
+</section>
+</div>
+
+<section class="card">
+<h2>三、特域（TEYU）CWFL 参数库 — 推荐数据源</h2>
+<div class="tblwrap"><table class="lib" id="teyuTbl">
+<thead><tr><th>功率档位上限（W）</th><th>型号</th><th>电源</th><th>整机额定功率（kW，耗电）</th><th>水泵功率（kW）</th><th>水箱（L）</th><th>最大扬程（m）</th><th>低温端流量（L/min）</th><th>高温端额定流量（L/min）</th><th>备注</th></tr></thead>
+<tbody></tbody></table></div>
+<div class="tips">注1：「整机额定功率」为机组自身耗电，不是制冷量——特域官网未公布制冷量 kW，按「适配激光功率」档位选型（型号数字 ≈ 适配光纤激光器功率 W）；高温端流量取铭牌 &gt;值 的额定数。<br>注2：铭牌流量为低扬程值，接机床水路（过滤器/切割头阻力）后流量下降，须复核扬程-流量曲线；15/30kW 为 UL 出口机型（460~480V/60Hz 北美电网），国产 &gt;12kW 需询厂家。</div>
+</section>
+
+<section class="card">
+<h2>四、同飞（TONFY·三河同飞制冷·深交所300990）激光冷水机系列库</h2>
+<div class="tblwrap"><table class="lib" id="tfTbl">
+<thead><tr><th>系列</th><th>定位</th><th>适用激光器</th><th>官网公开要点</th><th>型号级参数</th></tr></thead>
+<tbody></tbody></table></div>
+<div class="tips">来源：同飞官网 tonfy.com 产品库（页面数据存于其 CDN 静态 JSON：cdn-cn.tonfy.com/static/json/product.json），采集 2026-12-19。官网激光类共 6 系列，仅公开系列级介绍，未公布型号级制冷量/流量/扬程——具体型号参数需联系同飞获取。</div>
+</section>
+
+<footer>口径说明：光纤激光 → 特域按功率档位升档映射（VLOOKUP 近似匹配逻辑同本页 JS），流量校验 = 机型高温端额定流量 ≥ V<sub>d</sub>；CO2·非金属 → 特域 CW-5000/6000 系按激光管功率选配（对照《CO2产品激光冷水机选配对照表20200818.xlsx》）或同飞 SCW；手持焊 → 同飞 SCWL。</footer>
+</div>
+
+<script>
+const TEYU=[
+{w:1000,m:'CWFL-1000ANS04/BNS04',v:'1P 220~240V',p:'1.98/1.95',pu:'0.26',tk:'12',hd:'30',lo:'1.5',hi:10,nt:'适配≤1000W 光纤激光器'},
+{w:1500,m:'CWFL-1500ANS04/BNS04',v:'1P 220~240V',p:'2.30/2.09',pu:'0.26',tk:'12',hd:'30',lo:'1.5',hi:12,nt:'适配≤1500W'},
+{w:2000,m:'CWFL-2000ANS04/BNS04',v:'1P 220~240V',p:'2.80/3.31',pu:'0.32',tk:'22',hd:'40',lo:'1.5',hi:20,nt:'适配≤2000W'},
+{w:3000,m:'CWFL-3000ANS04/BNS04',v:'1P 220~240V',p:'3.74/3.50',pu:'0.48',tk:'22',hd:'43',lo:'1.5',hi:25,nt:'适配≤3000W'},
+{w:4000,m:'CWFL-4000ENS03/BNS03',v:'ENS:3P 380V / BNS:1P',p:'6.84/6.30',pu:'1.10/1.00',tk:'40',hd:'61.5/59',lo:'2',hi:40,nt:'适配≤4000W'},
+{w:6000,m:'CWFL-6000ENS04/FNS04',v:'3P 380V',p:'7.40/8.60',pu:'1.10/1.00',tk:'40',hd:'61.5/59',lo:'1.5',hi:50,nt:'温控±1℃；双回路分区（切割头/激光器各一路）；Modbus-485；毛细管节流'},
+{w:8000,m:'CWFL-8000ENS04/FNS04',v:'3P 380V',p:'10.33/10.05',pu:'1.10',tk:'40',hd:'61.5/59',lo:'2.5',hi:65,nt:'适配≤8000W'},
+{w:12000,m:'CWFL-12000ENS05/FNS05',v:'3P 380V',p:'13.12/14.30',pu:'2.20/3.00',tk:'70',hd:'75/79',lo:'2.5',hi:100,nt:'国产在售旗舰档'},
+{w:15000,m:'CWFL-15000KNP-UL',v:'3P 460~480V 60Hz',p:'18.1',pu:'3.0',tk:'170',hd:'80',lo:'2.5',hi:133,nt:'UL 出口机型（北美电网）；冷媒 R-32'},
+{w:30000,m:'CWFL-30000KTP-UL',v:'3P 460~480V 60Hz',p:'38.1',pu:'6.0',tk:'250',hd:'72',lo:'5',hi:300,nt:'UL 出口机型（北美电网）；冷媒 R-32'}
+];
+const TONGFEI=[
+['Mate Cool','经济型激光水冷却机','激光焊接/熔覆/切割/清洗/打标、3D打印','数码控制器实时显示水温、故障代码直显；塑料水箱+不锈钢管路；双温型（激光器与镜片同冷）','官网未公布，需询厂家'],
+['MCWL','标准型激光水冷却机','CO2/灯泵浦/半导体泵浦/光纤激光器；航天·医疗激光器','不锈钢水箱管路阀件；中英液晶电脑控制器；RS485；机外启动端子（机床联动）；双温型；无源报警端子反馈CNC','官网未公布，需询厂家'],
+['MCWLI','变频激光水冷却机','同 MCWL','MCWL 基础上制冷系统变频控制压缩机，经济节能','官网未公布，需询厂家'],
+['TFLW','激光水冷却机','激光焊接/熔覆/切割/清洗/打标、3D打印','数码控制器；RS485；多重保护+无源报警+远程控制端子（CNC集中监控）；双温型','官网未公布，需询厂家'],
+['SCW','非金属切割水冷却机','非金属激光切割（CO2 机型）','不锈钢循环泵；CPU全自动+人机对话；RS485','官网未公布，需询厂家'],
+['SCWL','手持焊用激光水冷却机','手持激光焊接机','不锈钢循环泵；操作简单直观；RS485','官网未公布，需询厂家']
+];
+const $=id=>document.getElementById(id);
+const fmt=(x,d=1)=>(Math.round(x*10**d)/10**d).toFixed(d);
+function renderLibs(){
+ $('teyuTbl').tBodies[0].innerHTML=TEYU.map(t=>`<tr><td>${t.w}</td><td>${t.m}</td><td>${t.v}</td><td>${t.p}</td><td>${t.pu}</td><td>${t.tk}</td><td>${t.hd}</td><td>${t.lo}</td><td>${t.hi}</td><td>${t.nt}</td></tr>`).join('');
+ $('tfTbl').tBodies[0].innerHTML=TONGFEI.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]}</td><td>${t[4]}</td></tr>`).join('');
+}
+function recalc(){
+ const type=$('type').value;
+ const pout=parseFloat($('pout').value)||0;
+ const eta=parseFloat($('eta').value)||0.30;
+ const dT=parseFloat($('dT').value)||5;
+ const k=parseFloat($('k').value)||1.2;
+ const pin=pout/eta, Q=pout*(1-eta)/eta, m=Q*1000/(4186*dT), V=m*60, Vd=V*k, Qc=Q*k;
+ $('r0').textContent=fmt(pin,2)+' kW';
+ $('r1').textContent=fmt(Q)+' kW';
+ $('r2').textContent=fmt(m,3)+' kg/s';
+ $('r3').textContent=fmt(V)+' L/min';
+ $('r4').textContent=fmt(Vd)+' L/min';
+ $('r5').textContent=fmt(Qc)+' kW';
+ const fiberBox=$('fiberBox'), otherBox=$('otherBox');
+ if(type!=='光纤'){
+  fiberBox.style.display='none'; otherBox.style.display='block';
+  otherBox.innerHTML = type==='CO2'
+   ? '<b>CO2 / 非金属切割：</b>特域按激光管功率选配 CW-5000/6000 系（对照《CO2产品激光冷水机选配对照表20200818.xlsx》：CW-5000TG / CW-5202TH / CW-5302AI / CW-6002AH / CW-6100AN / CW-6200AN / CW-6300EN / CW-7500EN 等）；同飞 → <b>SCW（非金属切割水冷却机）</b>。<br>左侧流量 / 制冷量计算仍适用于水路核算；双温型机型可同时冷却激光器与镜片。'
+   : '<b>手持激光焊接：</b>同飞 → <b>SCWL（手持焊用激光水冷却机）</b>（不锈钢循环泵、RS485、操作简单直观）；特域无手持焊专用系列，可选小功率 CWFL 或询厂家。<br>左侧流量 / 制冷量计算仍适用于水路核算。';
+  return;
+ }
+ fiberBox.style.display='block'; otherBox.style.display='none';
+ const W=pout*1000;
+ let model=null, override='';
+ if(W<1000){model=TEYU[0];override='（在售最低档，向下兼容）';}
+ else if(W>30000){override='＞30kW：官网无在售档，询厂家定制';}
+ else{model=TEYU.find(t=>W<=t.w);}
+ if(override){
+  $('mName').textContent=override;
+  ['s_v','s_p','s_pu','s_tk','s_hd','s_lo','s_hi','s_nt'].forEach(id=>$(id).textContent='—');
+  $('bFlow').textContent='—'; $('bFlow').className='badge';
+ }else{
+  $('mName').textContent=model.m+override;
+  $('s_v').textContent=model.v; $('s_p').textContent=model.p; $('s_pu').textContent=model.pu;
+  $('s_tk').textContent=model.tk; $('s_hd').textContent=model.hd; $('s_lo').textContent=model.lo;
+  $('s_hi').textContent=model.hi; $('s_nt').textContent=model.nt;
+  const ok=model.hi>=Vd;
+  $('bFlow').textContent=ok?('✓ 流量满足：'+model.hi+' ≥ '+fmt(Vd)+' L/min'):('⚠ 流量不足：需求 '+fmt(Vd)+' L/min');
+  $('bFlow').className='badge '+(ok?'ok':'bad');
+  $('cHead').textContent='扬程校验：系统阻力（管路＋切割头水路＋高差）须小于最大扬程 '+model.hd+' m；铭牌流量为低扬程值，接机床水路后须复核扬程-流量曲线。';
+  $('cCool').textContent='制冷量口径：特域官网未公布制冷量 kW——Q热='+fmt(Q)+' kW → 选型制冷量应 ≥ '+fmt(Qc)+' kW；型号档位 = 适配功率 '+W+' W（按档位选型 ✓）。';
+ }
+ $('mTf').textContent='MCWLI（变频节能）或 MCWL（定频）——型号级参数需询厂家';
+}
+document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('input',recalc);e.addEventListener('change',recalc);});
+renderLibs(); recalc();
+</script>
+</body>
+</html>

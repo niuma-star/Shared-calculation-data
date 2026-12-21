@@ -1,0 +1,615 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>亚德客旋转气缸选型计算工具</title>
+<style>
+:root{
+  --green:#3d6b4e; --green-d:#2f5540; --green-l:#eaf2ec; --green-m:#5e7a61;
+  --bg:#f4f7f4; --card:#ffffff; --line:#d8e3d8; --zebra:#f0f5f0;
+  --tx:#2d3a2e; --mut:#6b7a6d; --ok:#2e7d32; --bad:#c0392b; --warn:#b7791f;
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.55}
+header{background:linear-gradient(135deg,var(--green-d),var(--green));color:#fff;padding:22px 28px}
+header h1{font-size:22px;font-weight:700;letter-spacing:1px}
+header .src{margin-top:6px;font-size:12px;opacity:.85}
+nav.tabs{display:flex;gap:8px;padding:14px 28px 0;flex-wrap:wrap}
+nav.tabs button{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:9px 20px;border-radius:22px;cursor:pointer;font-size:14px;font-family:inherit}
+nav.tabs button.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+main{padding:18px 28px 40px;max-width:1280px;margin:0 auto}
+section.tab{display:none}
+section.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:16px;color:var(--green-d);margin-bottom:12px;font-weight:700}
+.card h3{font-size:14px;color:var(--green-d);margin:12px 0 8px;font-weight:700}
+.grid2{display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start}
+@media(max-width:980px){.grid2{grid-template-columns:1fr}}
+label.f{display:block;margin-bottom:10px}
+label.f .lb{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+label.f .lb b{color:var(--tx)}
+input[type=number],input[type=text],select{width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;background:#fff;color:var(--tx)}
+input:focus,select:focus{outline:2px solid var(--green-m);outline-offset:-1px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.chkline{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+.chkline label{display:flex;gap:5px;align-items:center;cursor:pointer;font-size:13px}
+.btn{display:inline-block;background:var(--green);color:#fff;border:none;border-radius:8px;padding:10px 26px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--green-d)}
+.btn.ghost{background:#fff;color:var(--green-d);border:1px solid var(--green-m);font-weight:400;padding:8px 18px;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:var(--green-m);color:#fff;padding:7px 8px;font-weight:700;text-align:center;border:1px solid var(--green-m);white-space:nowrap}
+td{padding:6px 8px;border:1px solid var(--line);text-align:center}
+tbody tr:nth-child(even){background:var(--zebra)}
+.tblwrap{overflow-x:auto}
+.badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:700}
+.badge.ok{background:#e3f2e6;color:var(--ok)}
+.badge.bad{background:#fdecea;color:var(--bad)}
+.badge.warn{background:#fdf3e3;color:var(--warn)}
+.badge.rec{background:var(--green);color:#fff}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:10px 0}
+.kvi{background:var(--green-l);border-radius:10px;padding:10px 12px}
+.kvi .k{font-size:12px;color:var(--mut)}
+.kvi .v{font-size:17px;font-weight:700;color:var(--green-d);margin-top:2px}
+.kvi .v small{font-size:12px;font-weight:400;color:var(--mut)}
+.note{background:#fdf9ef;border:1px solid #ecdcb8;border-radius:10px;padding:10px 14px;font-size:13px;color:#7a5c1e;margin:10px 0}
+.note.gray{background:#f2f5f2;border-color:var(--line);color:var(--mut)}
+ul.tight{margin:6px 0 6px 20px}
+ul.tight li{margin-bottom:5px}
+.steps{counter-reset:st;margin:8px 0}
+.steps .stp{display:flex;gap:12px;margin-bottom:12px}
+.steps .num{flex:0 0 30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.steps .bd b{color:var(--green-d)}
+.formula{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:15px;background:var(--green-l);border-radius:8px;padding:6px 12px;display:inline-block;margin:4px 0}
+.small{font-size:12px;color:var(--mut)}
+.rescard{border-left:4px solid var(--line)}
+.rescard.rec{border-left-color:var(--green);background:linear-gradient(90deg,var(--green-l),#fff 30%)}
+.rescard.fail{border-left-color:#e8cfc9}
+footer{padding:14px 28px 30px;font-size:12px;color:var(--mut);max-width:1280px;margin:0 auto}
+.mono{font-family:Consolas,Menlo,monospace}
+.hidden{display:none}
+#resultMsg{margin:8px 0;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>亚德客旋转气缸选型计算工具</h1>
+  <p class="src">数据来源：亚德客官方型录《HRQ系列回转气缸》（2024-11 版）、《HRS系列回转气缸》（2026-03 版）｜选型方法依官方 P6「选型计算」五步法｜结果供选型参考，最终以亚德客最新型录与实物测试为准</p>
+</header>
+
+<nav class="tabs">
+  <button data-tab="calc" class="on">选型计算</button>
+  <button data-tab="lib">型号库</button>
+  <button data-tab="inertia">惯性矩计算</button>
+  <button data-tab="method">选型流程与注意事项</button>
+</nav>
+
+<main>
+<!-- ================= 选型计算 ================= -->
+<section class="tab on" id="tab-calc">
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <h2>① 工况与负载</h2>
+        <div class="chkline" id="seriesChk">
+          <label><input type="radio" name="series" value="HRQ" checked> HRQ 系列（回转气缸）</label>
+          <label><input type="radio" name="series" value="HRS"> HRS 系列（超薄回转气缸）</label>
+        </div>
+        <div class="chkline" id="bufChk">
+          <span class="small">缓冲方式：</span>
+          <label><input type="radio" name="buf" value="S" checked> 附调整螺丝（防撞垫）</label>
+          <label><input type="radio" name="buf" value="O"> 附油压缓冲器</label>
+        </div>
+        <label class="f"><span class="lb">负载惯性矩 I 的来源</span>
+          <select id="iMode">
+            <option value="shape">按负载形状计算（推荐）</option>
+            <option value="direct">直接输入 I（单位可选）</option>
+          </select>
+        </label>
+        <div id="shapeBox"></div>
+        <label class="f hidden" id="directILb"><span class="lb">惯性矩 I（单位可选）</span>
+          <div class="row"><span style="flex:3"><input type="number" id="iDirect" value="0.025" step="any" min="0"></span><span style="flex:2"><select id="iUnit"><option value="m2">kg·m²</option><option value="mm2">kg·mm²</option></select></span></div>
+        </label>
+        <div class="row">
+          <label class="f"><span class="lb">回转角度 θ（°，0~190）</span>
+            <input type="number" id="theta" value="90" step="1" min="0" max="190">
+          </label>
+          <label class="f"><span class="lb">回转时间 t（s）</span>
+            <input type="number" id="ttime" value="0.5" step="0.05" min="0.01">
+          </label>
+        </div>
+        <div class="chkline small">
+          快捷角度：
+          <button class="btn ghost" onclick="setTheta(90)">90°</button>
+          <button class="btn ghost" onclick="setTheta(180)">180°</button>
+        </div>
+        <label class="f"><span class="lb">角加速度 α 取法</span>
+          <select id="aMode">
+            <option value="42">自动：α = 4θ/t²（三角形速度曲线，保守）</option>
+            <option value="21">自动：α = 2θ/t²（平滑曲线估算）</option>
+            <option value="direct">直接输入 α（rad/s²）</option>
+          </select>
+        </label>
+        <label class="f hidden" id="aDirectLb"><span class="lb">角加速度 α（rad/s²）</span>
+          <input type="number" id="aDirect" value="10" step="0.1">
+        </label>
+        <label class="f"><span class="lb">裕度系数 K（亚德客型录取 K=5）</span>
+          <input type="number" id="kfac" value="5" step="0.5" min="1">
+        </label>
+        <label class="f"><span class="lb">最大角速度 ω<sub>max</sub>（rad/s，留空自动 = 2θ/t）</span>
+          <input type="number" id="wmax" value="" step="0.1" placeholder="自动">
+        </label>
+        <label class="f"><span class="lb">使用压力 P（MPa，0.15~0.7）</span>
+          <input type="number" id="press" value="0.5" step="0.05" min="0.1" max="0.7">
+        </label>
+      </div>
+      <div class="card">
+        <h2>② 实际负荷（可选，校核用）</h2>
+        <div class="row">
+          <label class="f"><span class="lb">径向负荷 Fr（N）</span><input type="number" id="fr" value="0" step="1" min="0"></label>
+          <label class="f"><span class="lb">轴向负荷 Fa（N）</span><input type="number" id="fa" value="0" step="1" min="0"></label>
+        </div>
+        <label class="f"><span class="lb">弯矩负荷 M（N·m）＝径向力×力臂</span><input type="number" id="fm" value="0" step="0.1" min="0"></label>
+        <div class="note gray small">负荷校核依据型录「最大允许负荷」表（HRQ 系列）。HRS 系列型录未列出允许负荷，仅提示力矩结果。垂直安装时负载重力会叠加到轴向/径向，且注意运动时间变化（型录 P6 备注）。</div>
+        <button class="btn" onclick="runCalc()" style="width:100%;margin-top:6px">开始选型计算</button>
+        <div id="resultMsg"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="calcSummary">
+        <h2>计算结果</h2>
+        <p class="small">填写左侧工况后点击「开始选型计算」。</p>
+      </div>
+      <div class="card" id="calcTable">
+        <h2>候选型号校核明细</h2>
+        <div class="tblwrap" id="candWrap"><p class="small">尚无结果。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 型号库 ================= -->
+<section class="tab" id="tab-lib">
+  <div class="card">
+    <h2>HRQ 系列回转气缸（双活塞齿轮齿条式复动型，全系列附磁）</h2>
+    <div class="row" style="max-width:560px;margin-bottom:10px">
+      <label class="f" style="margin:0"><span class="lb">只看理论力矩 ≥（N·m，0.5MPa）</span><input type="number" id="libFilter" value="" step="0.1" placeholder="不限" oninput="renderLib()"></label>
+    </div>
+    <div class="tblwrap" id="libHRQ"></div>
+    <p class="small" style="margin-top:8px">使用压力范围：附调整螺丝 HRQ2/3/7 为 0.25~0.7MPa、HRQ10~200 为 0.2~0.7MPa；附油压缓冲器 0.15~0.7MPa。保证耐压力 1.2MPa，工作温度 -20~70℃，回转角度范围 0~190°。重复精度：附调整螺丝 0.2°／附油压缓冲器 0.05°。接管口径：前端 M5×0.8（HRQ2/3/7）或 PT1/8（HRQ10~200，PT/G/NPT 牙可选），侧面 M5×0.8。HRQ2/3/7 仅附调整螺丝（无油压缓冲器选项）。</p>
+  </div>
+  <div class="card">
+    <h2>HRS 系列超薄回转气缸（双活塞齿轮齿条式复动型，全系列附磁）</h2>
+    <div class="tblwrap" id="libHRS"></div>
+    <p class="small" style="margin-top:8px">使用压力范围：垫缓冲（HRS10/15）0.25~0.7MPa；垫缓冲+气缓冲（HRS20/30/40）0.15~0.7MPa。保证耐压力 1.2MPa，工作温度 -20~70℃，规格表可转角度范围 0~190°，订购摆动角度选项 90°/180°，重复精度 0.2°。接管口径：M5×0.8（HRS10/15）／PT1/8（HRS20/30/40）。<b>HRS40 理论力矩型录未列出（表中空白），选型时请联系亚德客确认。</b>HRS 系列型录未给出允许负荷与允许运动能量表。</p>
+  </div>
+</section>
+
+<!-- ================= 惯性矩计算 ================= -->
+<section class="tab" id="tab-inertia">
+  <div class="card">
+    <h2>负载惯性矩计算器（依据型录 P6「惯性矩计算方法」）</h2>
+    <p class="small">单位约定：长度 m（米）、质量 kg，结果 I 单位 kg·m²，可切换 kg·mm² 显示（1 kg·m² = 10⁶ kg·mm²）。型录备注：水平安装计算；垂直安装时注意运动时间的变化。齿轮传动的负载需按齿数比折算（型录 P6：a 为齿轮齿数、b 为负载齿轮齿数）。</p>
+    <div class="row" style="margin:12px 0;max-width:760px">
+      <label class="f" style="margin:0;flex:2"><span class="lb">负载形状</span>
+        <select id="shpSel" onchange="renderShp()"></select>
+      </label>
+      <label class="f" style="margin:0;flex:1"><span class="lb">结果单位</span>
+        <select id="shpUnit" onchange="calcShp()"><option value="m2">kg·m²</option><option value="mm2">kg·mm²</option></select>
+      </label>
+    </div>
+    <div id="shpBox"></div>
+    <div class="kv" id="shpOut"></div>
+    <div class="note gray small" id="shpNote"></div>
+    <button class="btn" onclick="useI()" style="margin-top:8px">用此 I 值去选型计算</button>
+  </div>
+  <div class="card">
+    <h2>常用形状惯性矩公式速查</h2>
+    <div class="tblwrap" id="shpRef"></div>
+  </div>
+</section>
+
+<!-- ================= 选型流程与注意事项 ================= -->
+<section class="tab" id="tab-method">
+  <div class="card">
+    <h2>亚德客官方选型五步法（HRQ 型录 P6）</h2>
+    <div class="steps">
+      <div class="stp"><div class="num">1</div><div class="bd"><b>决定运转条件</b>：回转角度 θ 须在气缸最大回转角度范围内（0~190°）；回转时间 t 须在工作台回转时间范围内；确认气缸设置位置保证回转时无干扰；决定负载质量与形状。</div></div>
+      <div class="stp"><div class="num">2</div><div class="bd"><b>计算必要力矩 T</b>：<span class="formula">T = K × I × α</span>，K 为裕度系数取 5，I 为惯性矩（kg·m²），α 为角加速度（rad/s²），θ 为回转角度（rad），t 为回转时间（s）。再结合实效力矩图选择输出力矩合适的气缸。</div></div>
+      <div class="stp"><div class="num">3</div><div class="bd"><b>计算最大运动能量 Emax</b>：<span class="formula">Emax = ½ × I × ω<sub>max</sub>²</span>（ω<sub>max</sub> 为最大角速度 rad/s），务必保证最大动能在所选气缸允许能量范围内；动能过大会导致内部零件损坏，动能较大时请选用附油压缓冲器的回转缸。</div></div>
+      <div class="stp"><div class="num">4</div><div class="bd"><b>计算负载率</b>：负载率 = 实际负荷 ÷ 最大允许负荷，包括：实际径向负荷/最大允许径向负荷、实际轴向负荷/最大允许轴向负荷、工作台实际承受弯矩/工作台最大允许弯矩，均须 ≤ 1。</div></div>
+      <div class="stp"><div class="num">5</div><div class="bd"><b>判定</b>：所选气缸须同时满足第 2、3、4 项要求。</div></div>
+    </div>
+    <div class="note">本工具按上述五步法实现：第 2 步 T=K×I×α（K 默认 5，可改）；第 3 步 Emax 与允许能量表校核（HRQ）；第 4 步负荷率校核（HRQ）。理论力矩为 0.5MPa 理想值，按使用压力线性折算 T<sub>avail</sub>=T<sub>0.5</sub>×P/0.5；实效力矩受压力、角度、缓冲影响略低（见型录 P1 实效力矩图），K=5 裕度已覆盖该差异。</div>
+  </div>
+  <div class="card">
+    <h2>角度调整螺丝：每转一圈回转台调整角度（型录 P7）</h2>
+    <div class="tblwrap" id="adjTbl"></div>
+    <p class="small" style="margin-top:6px">调整螺丝（或油压缓冲器）每转一圈的回转角度变化量，用于微调回转终点角度。</p>
+  </div>
+  <div class="card">
+    <h2>油压缓冲器（附油压缓冲器型 HRQ□-A 用，型录 P8）</h2>
+    <div class="row">
+      <div class="tblwrap" id="acaTbl" style="flex:1"></div>
+      <div class="tblwrap" id="tightTbl" style="flex:1"></div>
+    </div>
+    <ul class="tight small" style="margin-top:8px">
+      <li>因有缓冲存在，最低操作压力不能低于 0.1MPa。</li>
+      <li>本油压缓冲器可在压力下使用，结构上不同于普通油压缓冲器，<b>不可用普通油压缓冲器替代</b>。</li>
+      <li>出现缓冲器漏油时须更换。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>订购码</h2>
+    <div class="row">
+      <div style="flex:1">
+        <h3>HRQ 系列</h3>
+        <p class="mono" style="font-size:15px">HRQ ▢▢ [A] [牙型]</p>
+        <ul class="tight small">
+          <li>规格：2 / 3 / 7 / 10 / 20 / 30 / 50 / 70 / 100 / 200</li>
+          <li>缓冲方式：空白＝附调整螺丝（固定缓冲）；A＝附油压缓冲器</li>
+          <li>牙型代码：空白＝PT 牙；G＝G 牙；T＝NPT 牙</li>
+          <li>示例：HRQ20A（HRQ20 附油压缓冲器、PT 牙）</li>
+        </ul>
+      </div>
+      <div style="flex:1">
+        <h3>HRS 系列</h3>
+        <p class="mono" style="font-size:15px">HRS ▢▢ × [90°/180°] [牙型]</p>
+        <ul class="tight small">
+          <li>规格：10 / 15 / 20 / 30 / 40</li>
+          <li>摆动角度：90° / 180°</li>
+          <li>牙型代码：空白＝PT 牙；G＝G 牙；T＝NPT 牙</li>
+          <li>示例：HRS20×90°（HRS20、摆动 90°、PT 牙）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>安装与使用注意事项（型录 P1/P2/P8）</h2>
+    <ul class="tight">
+      <li>气缸配管前，必须清除管内杂物，防止杂物进入气缸内。</li>
+      <li>使用介质应经过 40μm 以上滤芯过滤后方可使用。</li>
+      <li>低温环境下应采取抗冻措施，防止系统中的水分冻结。</li>
+      <li>气缸拆下长时间不使用时，注意表面防锈，进排气口应加防尘堵塞帽，运动部位涂防锈油。</li>
+      <li>保证耐压力 1.2MPa（不得超过）；工作温度 -20~70℃（无冻结、无结露）。</li>
+      <li>工作台中间有通孔，可由此孔配管（HRQ10~200）；缸体两面（HRQ10~200）或底面（HRQ2/3/7）均有定位孔，负载安装方便、定位准确。</li>
+      <li>带油压缓冲器的最大缓冲能量是调整螺丝固定缓冲的 3~5 倍；HRQ2/3/7 仅有调整螺丝固定缓冲方式。</li>
+      <li>传感器（磁性开关）选配详见型录 P409。</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  亚德客旋转气缸选型计算工具 · 单文件离线版 · 数据提取自亚德客官方型录 PDF（HRQ 2024-11 版 / HRS 2026-03 版）· 生成日期 2026-12-21<br>
+  已知数据缺口：HRS40 理论力矩（型录空白）、HRS 系列允许负荷/允许能量（型录未列）、实效力矩曲线为图形（型录 P1，未数字化）。本工具计算结果仅供选型参考。
+</footer>
+
+<script>
+/* ================= 数据（亚德客官方型录） ================= */
+// HRQ：T05=理论力矩@0.5MPa(N.m) w=重量(g) fr/fa=最大允许径向/轴向负荷(N) M=最大允许弯矩(N.m)
+// Es/Eo=附调整螺丝/附油压缓冲器最大允许运动能量(J) tmaxS/tmaxO=回转时间上限(s/90°，下限均0.2) pminS=附调整螺丝最低压力
+var HRQ=[
+ {m:"HRQ2", T05:0.2, w:120, fr:18, fa:35, M:0.8, Es:0.0015, Eo:null, tmaxS:0.7, tmaxO:null, pminS:0.25, port:"M5×0.8"},
+ {m:"HRQ3", T05:0.33,w:175, fr:30, fa:50, M:1.1, Es:0.002,  Eo:null, tmaxS:0.7, tmaxO:null, pminS:0.25, port:"M5×0.8"},
+ {m:"HRQ7", T05:0.63,w:270, fr:50, fa:70, M:1.5, Es:0.006,  Eo:null, tmaxS:1.0, tmaxO:null, pminS:0.25, port:"M5×0.8"},
+ {m:"HRQ10",T05:1.1, w:535, fr:80, fa:80, M:2.5, Es:0.01,   Eo:0.04, tmaxS:1.0, tmaxO:0.7,  pminS:0.2,  port:"PT1/8"},
+ {m:"HRQ20",T05:2.2, w:940, fr:150,fa:150,M:4.0, Es:0.025,  Eo:0.12, tmaxS:1.0, tmaxO:0.7,  pminS:0.2,  port:"PT1/8"},
+ {m:"HRQ30",T05:2.8, w:1260,fr:200,fa:200,M:5.5, Es:0.05,   Eo:0.12, tmaxS:1.0, tmaxO:0.7,  pminS:0.2,  port:"PT1/8"},
+ {m:"HRQ50",T05:5.0, w:2060,fr:300,fa:300,M:10.0,Es:0.08,   Eo:0.30, tmaxS:1.0, tmaxO:0.7,  pminS:0.2,  port:"PT1/8"},
+ {m:"HRQ70",T05:7.5, w:2890,fr:330,fa:300,M:12.0,Es:0.24,   Eo:1.1,  tmaxS:1.5, tmaxO:1.0,  pminS:0.2,  port:"PT1/8"},
+ {m:"HRQ100",T05:11.0,w:4100,fr:390,fa:500,M:18.0,Es:0.32,  Eo:1.6,  tmaxS:2.0, tmaxO:1.0,  pminS:0.2,  port:"PT1/8"},
+ {m:"HRQ200",T05:22.0,w:7650,fr:540,fa:740,M:25.0,Es:0.56,  Eo:2.9,  tmaxS:2.5, tmaxO:1.0,  pminS:0.2,  port:"PT1/8"}
+];
+// HRS：T05=null 表示型录未列出
+var HRS=[
+ {m:"HRS10",T05:0.33,w:145, buf:"垫缓冲",      port:"M5×0.8", pmin:0.25},
+ {m:"HRS15",T05:1.1, w:359, buf:"垫缓冲",      port:"M5×0.8", pmin:0.25},
+ {m:"HRS20",T05:2.2, w:822, buf:"垫缓冲+气缓冲",port:"PT1/8", pmin:0.15},
+ {m:"HRS30",T05:2.8, w:1120,buf:"垫缓冲+气缓冲",port:"PT1/8", pmin:0.15},
+ {m:"HRS40",T05:null,w:1806,buf:"垫缓冲+气缓冲",port:"PT1/8", pmin:0.15}
+];
+var ADJ=[["HRQ2","11.5°"],["HRQ3","10.9°"],["HRQ7","10.2°"],["HRQ10","10.2°"],["HRQ20","6.5°"],["HRQ30","6.5°"],["HRQ50","8.2°"],["HRQ70","7.0°"],["HRQ100","6.1°"],["HRQ200","4.9°"]];
+var ACA=[["HRQ10","ACA1006-A","M10"],["HRQ20／HRQ30","ACA1215-A","M12"],["HRQ50","ACA1416-A","M14"],["HRQ70／HRQ100","ACA2020-A","M20"],["HRQ200","ACA2725-A","M27"]];
+var TIGHT=[["M10","3.5"],["M12","8.0"],["M14","11.0"],["M20","24.0"],["M27","63.0"]];
+
+/* ================= 形状惯性矩 ================= */
+var SHAPES=[
+ {id:"disk", name:"圆盘（轴垂直盘面、过圆心）", f:"I = m·d² ⁄ 8", note:"实心圆盘绕中心轴。d：直径(m)，m：质量(kg)。",
+  ps:[["m","质量 m（kg）",5],["d","直径 d（m）",0.2]]},
+ {id:"diskDia", name:"圆盘（轴沿直径方向、过圆心）", f:"I = m·d² ⁄ 16", note:"薄圆盘绕直径轴（型录 P6 第 3 行公式）。d：直径(m)，m：质量(kg)。",
+  ps:[["m","质量 m（kg）",5],["d","直径 d（m）",0.2]]},
+ {id:"stepped", name:"分级圆盘／组合盘", f:"I = (m₁·d₁² + m₂·d₂²) ⁄ 8", note:"两段同轴圆盘叠加。d₁ 与 d₂ 相比极小时，该段可忽略不计（型录备注）。",
+  ps:[["m1","d₁ 段质量 m₁（kg）",4],["d1","d₁ 直径（m）",0.25],["m2","d₂ 段质量 m₂（kg）",1],["d2","d₂ 直径（m）",0.12]]},
+ {id:"plateP", name:"长方形薄板／长方体（轴⊥板面、过形心）", f:"I = m·(a² + b²) ⁄ 12", note:"a：板长(m)，b：边长(m)，m：质量(kg)。",
+  ps:[["m","质量 m（kg）",5],["a","板长 a（m）",0.3],["b","边长 b（m）",0.2]]},
+ {id:"plateL", name:"长方形薄板（轴在板面内、过形心、垂直板长 a）", f:"I = m·a² ⁄ 12", note:"若轴平行板长 a 方向，则 I = m·b² ⁄ 12。",
+  ps:[["m","质量 m（kg）",5],["a","板长 a（m）",0.3]]},
+ {id:"plateOff", name:"长方形薄板＋偏置载荷（转轴到负载中心距 b）", f:"I = m·a² ⁄ 12 + m·b²", note:"长方体也相同（型录备注）。a：板长(m)，b：转轴到负载中心距离(m)，m：质量(kg)。",
+  ps:[["m","质量 m（kg）",5],["a","板长 a（m）",0.3],["b","偏置距 b（m）",0.15]]},
+ {id:"sphere", name:"球体（过球心）", f:"I = 2·m·r² ⁄ 5 ＝ m·d² ⁄ 10", note:"r：半径(m)，d：直径(m)，m：质量(kg)。",
+  ps:[["m","质量 m（kg）",3],["d","直径 d（m）",0.15]]},
+ {id:"rod", name:"细棒（过形心，a＝棒长）", f:"I = m·a² ⁄ 12", note:"多段棒按平行轴定理逐段叠加；型录另给出分段棒组合公式。",
+  ps:[["m","质量 m（kg）",2],["a","棒长 a（m）",0.5]]},
+ {id:"point", name:"质点／集中载荷（距转轴 r）", f:"I = m·r²", note:"带臂集中载荷的完整公式见型录 P6：I = m₁a₁² + m₂a₂² + m₂·k，k 按载荷形状计算（如球体 k = 2r²⁄5）。",
+  ps:[["m","质量 m（kg）",2],["r","距转轴距离 r（m）",0.25]]},
+ {id:"custom", name:"自定义（直接输入 I）", f:"I = 直接输入", note:"已知惯性矩时直接填入（kg·m²）。",
+  ps:[["I","惯性矩 I（kg·m²）",0.025]]}
+];
+function calcI(sh,p){
+  var m=+p.m||0,d=+p.d||0,a=+p.a||0,b=+p.b||0,r=+p.r||0;
+  switch(sh){
+    case "disk": return m*d*d/8;
+    case "diskDia": return m*d*d/16;
+    case "stepped": return ((+p.m1||0)*Math.pow(+p.d1||0,2)+(+p.m2||0)*Math.pow(+p.d2||0,2))/8;
+    case "plateP": return m*(a*a+b*b)/12;
+    case "plateL": return m*a*a/12;
+    case "plateOff": return m*a*a/12 + m*b*b;
+    case "sphere": return 2*m*Math.pow(d/2,2)/5;
+    case "rod": return m*a*a/12;
+    case "point": return m*r*r;
+    case "custom": return +p.I||0;
+  }
+  return 0;
+}
+
+/* ================= 通用 UI ================= */
+function $(id){return document.getElementById(id)}
+function val(id){return $(id)?$(id).value:""}
+function num(id,def){var v=parseFloat(val(id));return isNaN(v)?def:v}
+function fmt(x,n){if(x===null||x===undefined||isNaN(x))return "—";return (+x).toFixed(n===undefined?3:n)}
+function setTheta(v){$("theta").value=v}
+
+/* tabs */
+document.querySelectorAll("nav.tabs button").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    document.querySelectorAll("nav.tabs button").forEach(function(b){b.classList.remove("on")});
+    document.querySelectorAll("section.tab").forEach(function(s){s.classList.remove("on")});
+    btn.classList.add("on");
+    $("tab-"+btn.dataset.tab).classList.add("on");
+  });
+});
+
+/* series / buffer radios */
+document.querySelectorAll('input[name=series]').forEach(function(r){
+  r.addEventListener("change",function(){
+    var hrs = r.value==="HRS" && r.checked;
+    document.querySelectorAll('input[name=buf]')[1].disabled = hrs; // HRS 无油压缓冲选项
+    if(hrs){document.querySelectorAll('input[name=buf]')[0].checked=true;}
+    renderShapeBox();
+  });
+});
+document.querySelectorAll('input[name=buf]').forEach(function(r){r.addEventListener("change",renderShapeBox)});
+$("iMode").addEventListener("change",function(){
+  $("shapeBox").classList.toggle("hidden", this.value!=="shape");
+  $("directILb").classList.toggle("hidden", this.value!=="direct");
+});
+$("aMode").addEventListener("change",function(){
+  $("aDirectLb").classList.toggle("hidden", this.value!=="direct");
+});
+var _iUnitPrev="m2";
+function getIDirect(){var v=num("iDirect",0);return $("iUnit").value==="mm2"?v*1e-6:v}
+$("iUnit").addEventListener("change",function(){
+  var to=this.value,v=parseFloat($("iDirect").value);
+  if(!isNaN(v)&&_iUnitPrev!==to){
+    v=(_iUnitPrev==="m2")?(to==="mm2"?v*1e6:v/1e6):(to==="mm2"?v/1e6:v*1e6);
+    v=(to==="mm2")?Math.round(v*100)/100:Math.round(v*1e8)/1e8;
+    $("iDirect").value=v;
+  }
+  _iUnitPrev=to;
+});
+function fmtI2(x){if(!isFinite(x))return"—";if(Math.abs(x)>=1000)return Math.round(x).toLocaleString("en-US");if(Math.abs(x)>=1)return(+x.toFixed(3))+"";return(+x.toFixed(6))+""}
+
+/* ================= 选型计算 tab 的形状输入 ================= */
+var curShape="disk";
+function renderShapeBox(){
+  var box=$("shapeBox"); if(!box)return;
+  var sh=SHAPES.filter(function(s){return s.id===curShape})[0]||SHAPES[0];
+  var html='<label class="f"><span class="lb">负载形状</span><select id="shpSel2">';
+  SHAPES.forEach(function(s){html+='<option value="'+s.id+'"'+(s.id===curShape?" selected":"")+'>'+s.name+'</option>'});
+  html+='</select></label><div class="formula">'+sh.f+'</div><div class="row">';
+  sh.ps.forEach(function(p){html+='<label class="f"><span class="lb">'+p[1]+'</span><input type="number" step="any" id="sp_'+p[0]+'" value="'+p[2]+'"></label>'});
+  html+='</div><p class="small" id="shpNote2">'+sh.note+'</p>';
+  box.innerHTML=html;
+  $("shpSel2").addEventListener("change",function(){curShape=this.value;renderShapeBox()});
+}
+function readShape(){
+  var sh=SHAPES.filter(function(s){return s.id===curShape})[0]||SHAPES[0];
+  var p={};sh.ps.forEach(function(x){p[x[0]]=$("sp_"+x[0])?$("sp_"+x[0]).value:0});
+  return calcI(sh.id,p);
+}
+
+/* ================= 主计算 ================= */
+function runCalc(){
+  var series=document.querySelector('input[name=series]:checked').value;
+  var buf=document.querySelector('input[name=buf]:checked').value; // S=调整螺丝 O=油压缓冲器
+  var iMode=$("iMode").value;
+  var I = iMode==="direct" ? getIDirect() : readShape();
+  var thDeg=num("theta",90), t=num("ttime",0.5), K=num("kfac",5), P=num("press",0.5);
+  var fr=num("fr",0), fa=num("fa",0), fm=num("fm",0);
+  var msg=$("resultMsg"); msg.innerHTML="";
+  if(!(I>0)){msg.innerHTML='<span class="badge bad">惯性矩 I 必须大于 0</span>';return}
+  if(!(thDeg>0&&thDeg<=190)){msg.innerHTML='<span class="badge bad">回转角度须在 0~190° 范围内</span>';return}
+  if(!(t>0)){msg.innerHTML='<span class="badge bad">回转时间必须大于 0</span>';return}
+  if(thDeg>190){return}
+  var th=thDeg*Math.PI/180;
+  var aMode=$("aMode").value, alpha;
+  if(aMode==="direct"){alpha=num("aDirect",10)}
+  else if(aMode==="42"){alpha=4*th/(t*t)}
+  else {alpha=2*th/(t*t)}
+  if(!(alpha>0)){msg.innerHTML='<span class="badge bad">角加速度 α 无效</span>';return}
+  var Treq=K*I*alpha, Tphys=I*alpha;
+  var wAuto=2*th/t;
+  var wmaxIn=val("wmax").trim()===""?wAuto:num("wmax",wAuto);
+  var Emax=0.5*I*wmaxIn*wmaxIn;
+
+  var rows=[],passList=[];
+  var models = series==="HRQ"?HRQ:HRS;
+  models.forEach(function(md){
+    var checks=[],ok=true,soft=[];
+    var Tavail = md.T05===null?null:md.T05*P/0.5;
+    // 力矩
+    if(Tavail===null){checks.push(["力矩","—","warn","型录未列出理论力矩"]);ok=false;soft.push("理论力矩缺失，无法校核力矩")}
+    else{
+      var marg=Tavail/Treq-1;
+      if(Tavail>=Treq){checks.push(["力矩",fmt(Tavail,2)+" ≥ "+fmt(Treq,2)+" N·m（裕度 "+fmt(marg*100,0)+"%）","ok",""])}
+      else{checks.push(["力矩",fmt(Tavail,2)+" < "+fmt(Treq,2)+" N·m","bad",""]);ok=false}
+    }
+    // 能量（仅 HRQ 有表；HRS 提示）
+    if(series==="HRQ"){
+      var Ea = buf==="O"?md.Eo:md.Es;
+      if(buf==="O"&&md.Eo===null){checks.push(["能量","HRQ2/3/7 无油压缓冲器选项","bad",""]);ok=false}
+      else if(Ea===null){checks.push(["能量","无数据","warn",""]);soft.push("允许能量未列出")}
+      else if(Emax<=Ea){checks.push(["能量",fmt(Emax,4)+" ≤ "+fmt(Ea,4)+" J","ok",""])}
+      else{checks.push(["能量",fmt(Emax,4)+" > "+fmt(Ea,4)+" J","bad","动能超限，须加大规格或改用油压缓冲器"]);ok=false}
+      // 时间范围（s/90°，下限 0.2）
+      var t90=t*90/thDeg;
+      var tmax=buf==="O"?md.tmaxO:md.tmaxS;
+      if(t90<0.2){checks.push(["时间","等效 90° 时间 "+fmt(t90,2)+"s < 0.2s","bad","速度过快，能量/缓冲超限风险"]);ok=false}
+      else if(tmax!==null&&t90>tmax){checks.push(["时间","等效 90° 时间 "+fmt(t90,2)+"s ＞ 上限 "+tmax+"s","warn","超出型录推荐范围，请确认缓冲设定"]);soft.push("回转时间超上限")}
+      else{checks.push(["时间","等效 90° 时间 "+fmt(t90,2)+"s（范围 0.2~"+(tmax===null?"—":tmax)+"s）","ok",""])}
+      // 压力范围
+      var pmin = buf==="O"?0.15:md.pminS;
+      if(P<pmin-1e-9||P>0.7+1e-9){checks.push(["压力",fmt(P,2)+" MPa 超出 "+pmin+"~0.7 MPa","bad",""]);ok=false}
+      else{checks.push(["压力",fmt(P,2)+" MPa（"+pmin+"~0.7）","ok",""])}
+      // 负荷率
+      if(series==="HRQ"){
+        var lr=[];
+        if(fr>0){var r1=fr/md.fr;lr.push("径向 "+fmt(r1,2));if(r1>1)ok=false}
+        if(fa>0){var r2=fa/md.fa;lr.push("轴向 "+fmt(r2,2));if(r2>1)ok=false}
+        if(fm>0){var r3=fm/md.M;lr.push("弯矩 "+fmt(r3,2));if(r3>1)ok=false}
+        if(lr.length)checks.push(["负荷率",lr.join("／")+(ok?"":"（有超限）"),ok?"ok":"bad",ok?"均 ≤ 1":"负荷率须 ≤ 1"]);
+      }
+    }else{
+      // HRS：无能量/负荷表
+      var pminH=md.pmin;
+      if(P<pminH-1e-9||P>0.7+1e-9){checks.push(["压力",fmt(P,2)+" MPa 超出 "+pminH+"~0.7 MPa","bad",""]);ok=false}
+      else{checks.push(["压力",fmt(P,2)+" MPa（"+pminH+"~0.7）","ok",""])}
+      soft.push("HRS 允许能量/允许负荷型录未列出，请抽样验证");
+    }
+    if(ok)passList.push({md:md,checks:checks,soft:soft,Tavail:Tavail});
+    rows.push({md:md,checks:checks,soft:soft,ok:ok,Tavail:Tavail});
+  });
+
+  // 汇总卡
+  var sum=$("calcSummary");
+  var rec=null;
+  if(passList.length){
+    passList.sort(function(a,b){return a.md.T05-b.md.T05});
+    rec=passList[0];
+  }
+  var html='<h2>计算结果</h2><div class="kv">';
+  html+='<div class="kvi"><div class="k">惯性矩 I</div><div class="v">'+fmt(I,6)+' <small>kg·m²</small></div><div class="k" style="margin-top:3px">＝ '+fmtI2(I*1e6)+' kg·mm²</div></div>';
+  html+='<div class="kvi"><div class="k">角加速度 α</div><div class="v">'+fmt(alpha,2)+' <small>rad/s²</small></div></div>';
+  html+='<div class="kvi"><div class="k">必要力矩 T = K×I×α</div><div class="v">'+fmt(Treq,3)+' <small>N·m（K='+K+'）</small></div></div>';
+  html+='<div class="kvi"><div class="k">物理惯性力矩 I×α</div><div class="v">'+fmt(Tphys,3)+' <small>N·m</small></div></div>';
+  html+='<div class="kvi"><div class="k">最大角速度 ωmax</div><div class="v">'+fmt(wmaxIn,2)+' <small>rad/s</small></div></div>';
+  html+='<div class="kvi"><div class="k">最大运动能量 Emax = ½Iω²</div><div class="v">'+fmt(Emax,4)+' <small>J</small></div></div>';
+  html+='</div>';
+  if(rec){
+    html+='<div class="rescard rec card" style="margin:10px 0 0;padding:14px 16px"><b style="font-size:17px">推荐型号：'+rec.md.m+(series==="HRQ"&&buf==="O"?"-A":"")+'</b>';
+    html+='<div class="small" style="margin-top:4px">理论力矩 '+fmt(rec.md.T05,2)+' N·m@0.5MPa → 可用力矩 '+fmt(rec.Tavail,2)+' N·m@'+fmt(P,2)+'MPa；重量 '+rec.md.w+' g；接管 '+rec.md.port+'。全部校核通过（力矩／能量'+(series==="HRQ"?"／时间／压力／负荷率":"／压力")+'）。</div>';
+    html+='<div style="margin-top:8px"><button class="btn ghost" onclick="copyResult()">复制选型结果</button></div></div>';
+  }else{
+    html+='<div class="note">当前工况下<b>无型号全部通过</b>。请查看下方明细定位瓶颈（常见：动能超限→加大规格或选附油压缓冲器型；力矩不足→加大规格；压力越界→调整使用压力）。</div>';
+  }
+  if(series==="HRS")html+='<div class="note">HRS 系列为超薄型、全系列附磁；摆动角度订购选项 90°/180°（规格表可转角度范围 0~190°）。HRS 允许能量/允许负荷型录未列出，能量项未校核。</div>';
+  if(series==="HRQ"&&buf==="O")html+='<div class="note gray">附油压缓冲器型订购码加「A」（如 HRQ70A）；HRQ2/3/7 无油压缓冲器选项。</div>';
+  sum.innerHTML=html;
+
+  // 明细表
+  var th2='<table><thead><tr><th>型号</th><th>可用力矩@P</th><th>力矩校核（T需='+fmt(Treq,2)+'）</th><th>能量校核（Emax='+fmt(Emax,4)+'J）</th><th>时间/压力/负荷率</th><th>判定</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    var cMap={};r.checks.forEach(function(c){cMap[c[0]]=c});
+    function cell(name){var c=cMap[name];return c?'<span class="badge '+c[2]+'">'+c[1]+'</span>':'<span class="small">—</span>'}
+    var extra=r.checks.filter(function(c){return ["时间","压力","负荷率"].indexOf(c[0])>=0}).map(function(c){return c[1]}).join("<br>");
+    th2+='<tr'+(r.ok?'':' style="opacity:.75"')+'><td><b>'+r.md.m+'</b><div class="small">'+r.md.w+'g</div></td>';
+    th2+='<td>'+(r.Tavail===null?"—":fmt(r.Tavail,2)+" N·m")+'</td>';
+    th2+='<td>'+cell("力矩")+'</td><td>'+cell("能量")+'</td><td class="small">'+(extra||"—")+'</td>';
+    th2+='<td>'+(r.ok?'<span class="badge ok">通过</span>':'<span class="badge bad">不通过</span>')+'</td></tr>';
+  });
+  th2+='</tbody></table>';
+  $("candWrap").innerHTML=th2;
+  window._lastResult={series:series,buf:buf,I:I,alpha:alpha,Treq:Treq,Emax:Emax,rec:rec?rec.md.m:null,pass:passList.map(function(p){return p.md.m})};
+}
+function copyResult(){
+  var r=window._lastResult;if(!r)return;
+  var txt="亚德客旋转气缸选型："+(r.rec||"无通过型号")+"｜I="+fmt(r.I,5)+"kg·m² α="+fmt(r.alpha,2)+"rad/s² T需="+fmt(r.Treq,3)+"N·m Emax="+fmt(r.Emax,4)+"J｜通过型号："+(r.pass.join("、")||"无");
+  if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){$("resultMsg").innerHTML='<span class="badge ok">已复制</span>'})}
+}
+
+/* ================= 型号库 ================= */
+function renderLib(){
+  var f=parseFloat($("libFilter").value);if(isNaN(f))f=0;
+  var h='<table><thead><tr><th>型号</th><th>理论力矩<br>(N·m)@0.5MPa</th><th>重量(g)</th><th>最大允许径向负荷(N)</th><th>最大允许轴向负荷(N)</th><th>最大允许弯矩(N·m)</th><th>允许能量-调整螺丝(J)</th><th>允许能量-油压缓冲(J)</th><th>回转时间范围(s/90°)调整螺丝</th><th>回转时间范围(s/90°)油压缓冲</th><th>接管口径</th></tr></thead><tbody>';
+  HRQ.forEach(function(m){
+    if(m.T05<f)return;
+    h+='<tr><td><b>'+m.m+'</b></td><td>'+m.T05+'</td><td>'+m.w+'</td><td>'+m.fr+'</td><td>'+m.fa+'</td><td>'+m.M.toFixed(1)+'</td><td>'+m.Es+'</td><td>'+(m.Eo===null?"—":m.Eo)+'</td><td>0.2~'+m.tmaxS+'</td><td>'+(m.tmaxO===null?"—":"0.2~"+m.tmaxO)+'</td><td>'+m.port+'</td></tr>';
+  });
+  h+='</tbody></table>';$("libHRQ").innerHTML=h;
+  var h2='<table><thead><tr><th>型号</th><th>理论力矩<br>(N·m)@0.5MPa</th><th>重量(g)</th><th>缓冲型式</th><th>摆动角度(订购)</th><th>使用压力范围(MPa)</th><th>接管口径</th></tr></thead><tbody>';
+  HRS.forEach(function(m){
+    if(m.T05!==null&&m.T05<f)return;
+    h2+='<tr><td><b>'+m.m+'</b></td><td>'+(m.T05===null?'<span class="badge warn">型录未列出</span>':m.T05)+'</td><td>'+m.w+'</td><td>'+m.buf+'</td><td>90°／180°</td><td>'+m.pmin+'~0.7</td><td>'+m.port+'</td></tr>';
+  });
+  h2+='</tbody></table>';$("libHRS").innerHTML=h2;
+}
+
+/* ================= 惯性矩 tab ================= */
+var shpCur="disk";
+function initShp(){
+  var sel=$("shpSel");
+  SHAPES.forEach(function(s){sel.innerHTML+='<option value="'+s.id+'">'+s.name+'</option>'});
+  sel.addEventListener("change",function(){shpCur=this.value;renderShp()});
+  var ref='<table><thead><tr><th>负载形状</th><th>惯性矩公式</th><th>符号说明</th></tr></thead><tbody>';
+  SHAPES.forEach(function(s){ref+='<tr><td style="text-align:left">'+s.name+'</td><td class="mono">'+s.f+'</td><td class="small" style="text-align:left">'+s.note+'</td></tr>'});
+  ref+='</tbody></table>';$("shpRef").innerHTML=ref;
+  renderShp();
+}
+function renderShp(){
+  var sh=SHAPES.filter(function(s){return s.id===shpCur})[0]||SHAPES[0];
+  var html='<div class="formula">'+sh.f+'</div><div class="row">';
+  sh.ps.forEach(function(p){html+='<label class="f"><span class="lb">'+p[1]+'</span><input type="number" step="any" id="ip_'+p[0]+'" value="'+p[2]+'" oninput="calcShp()"></label>'});
+  html+='</div>';$("shpBox").innerHTML=html;calcShp();
+}
+function calcShp(){
+  var sh=SHAPES.filter(function(s){return s.id===shpCur})[0]||SHAPES[0];
+  var p={};sh.ps.forEach(function(x){p[x[0]]=$("ip_"+x[0])?$("ip_"+x[0]).value:0});
+  var I=calcI(sh.id,p);
+  var u=$("shpUnit")?$("shpUnit").value:"m2";
+  var disp=u==="mm2"?I*1e6:I;
+  $("shpOut").innerHTML='<div class="kvi"><div class="k">惯性矩 I</div><div class="v">'+(u==="mm2"?fmtI2(disp):fmt(disp,8))+' <small>'+(u==="mm2"?"kg·mm²":"kg·m²")+'</small></div></div>'+
+    '<div class="kvi"><div class="k">双单位换算</div><div class="v" style="font-size:14px">'+fmt(I,8)+' kg·m² ＝ '+fmtI2(I*1e6)+' kg·mm²</div></div>'+
+    '<div class="kvi"><div class="k">形状</div><div class="v" style="font-size:14px">'+sh.name+'</div></div>';
+  $("shpNote").textContent=sh.note+" 单位换算：1 kg·m² = 10⁶ kg·mm²（形状尺寸输入仍为 m，质量 kg）。";
+  window._shpI=I;
+}
+function useI(){
+  $("iMode").value="direct";$("directILb").classList.remove("hidden");$("shapeBox").classList.add("hidden");
+  var u=$("shpUnit")?$("shpUnit").value:"m2",I=window._shpI||0;
+  $("iUnit").value=u;_iUnitPrev=u;
+  $("iDirect").value=u==="mm2"?(Math.round(I*1e6*100)/100):(Math.round(I*1e8)/1e8);
+  document.querySelectorAll("nav.tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.tab==="calc")});
+  document.querySelectorAll("section.tab").forEach(function(s){s.classList.toggle("on",s.id==="tab-calc")});
+}
+
+/* ================= 方法页表格 ================= */
+function initMethod(){
+  var h='<table><thead><tr><th>型号</th><th>调整角度/圈</th></tr></thead><tbody>';
+  ADJ.forEach(function(a){h+='<tr><td>'+a[0]+'</td><td>'+a[1]+'</td></tr>'});
+  h+='</tbody></table>';$("adjTbl").innerHTML=h;
+  var h2='<table><thead><tr><th>回转气缸规格</th><th>油压缓冲器订购码</th><th>螺纹规格</th></tr></thead><tbody>';
+  ACA.forEach(function(a){h2+='<tr><td>'+a[0]+'</td><td class="mono">'+a[1]+'</td><td>'+a[2]+'</td></tr>'});
+  h2+='</tbody></table>';$("acaTbl").innerHTML=h2;
+  var h3='<table><thead><tr><th>油压缓冲器规格</th><th>最大安装扭紧力矩(N·m)</th></tr></thead><tbody>';
+  TIGHT.forEach(function(a){h3+='<tr><td>'+a[0]+'</td><td>'+a[1]+'</td></tr>'});
+  h3+='</tbody></table>';$("tightTbl").innerHTML=h3;
+}
+
+/* init */
+renderShapeBox();renderLib();initShp();initMethod();runCalc();
+</script>
+</body>
+</html>

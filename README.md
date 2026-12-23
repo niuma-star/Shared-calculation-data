@@ -9,3 +9,6 @@
 
 - **[3D 五轴激光切割机冷水机选型建议](Recommendations%20for%20selecting%20a%20chiller%20for%20a%203D%20five-axis%20laser%20cutting%20machine.html)**
   Recommendations for selecting a chiller
+
+- **[辅助气体流量计算（交互版·喷嘴壅塞流）](Auxiliary%20gas%20flow%20calculation.html)**
+  Auxiliary gas flow calculation (Nozzle choked flow)

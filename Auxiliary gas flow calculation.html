@@ -1,0 +1,193 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>辅助气体流量计算（交互版）— 喷嘴壅塞流</title>
+<style>
+:root{--green:#5E7A61;--body:#3A4A3C;--zebra:#F0F5F0;--hair:#D8E3D8;--band:#E4EDE4;--input:#FFF2CC;--muted:#7A8B7C;--bg:#F7F9F6;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Microsoft YaHei","微软雅黑",sans-serif;background:var(--bg);color:var(--body);font-size:14px;line-height:1.6;padding:20px;}
+.wrap{max-width:980px;margin:0 auto;}
+h1{color:var(--green);font-size:22px;margin-bottom:4px;}
+.sub{color:var(--muted);font-size:12px;margin-bottom:18px;}
+.card{background:#fff;border:1px solid var(--hair);border-radius:8px;margin-bottom:20px;overflow:hidden;}
+.card>h2{background:var(--green);color:#fff;font-size:15px;padding:10px 16px;font-weight:600;}
+.card .inner{padding:14px 16px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 16px;margin-bottom:12px;}
+label.f{display:block;font-size:12px;color:var(--muted);margin-bottom:2px;}
+input[type=number],select{width:100%;padding:7px 10px;border:1px solid var(--hair);border-radius:6px;background:var(--input);font-size:14px;font-weight:700;color:var(--body);font-family:inherit;}
+input[type=number]:focus,select:focus{outline:2px solid var(--green);}
+.unit{font-size:12px;color:var(--muted);margin-left:4px;}
+.checks{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0;padding:10px 12px;background:var(--zebra);border:1px solid var(--hair);border-radius:6px;}
+.checks label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;}
+input[type=checkbox]{accent-color:var(--green);width:15px;height:15px;flex:none;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:var(--green);color:#fff;padding:7px 8px;font-weight:600;border:1px solid var(--hair);text-align:center;}
+td{padding:6px 8px;border:1px solid var(--hair);vertical-align:middle;}
+tbody tr:nth-child(even) td{background:var(--zebra);}
+td.num{text-align:center;font-weight:700;color:var(--green);white-space:nowrap;}
+td.st{text-align:center;font-weight:700;white-space:nowrap;}
+td.sm{font-size:12.5px;}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0;}
+.res .box{background:var(--zebra);border:1px solid var(--hair);border-radius:8px;padding:10px 12px;text-align:center;}
+.res .box .v{font-size:21px;font-weight:800;color:var(--green);white-space:nowrap;}
+.res .box .k{font-size:12px;color:var(--muted);margin-top:2px;}
+.badgerow{margin:4px 0 10px;font-size:13px;}
+.badge{display:inline-block;padding:2px 12px;border-radius:12px;font-size:12.5px;font-weight:700;}
+.badge.ok{background:#E4EDE4;color:#3E5C42;border:1px solid #B9CDBB;}
+.badge.warn{background:#FBEEDC;color:#8A6D1A;border:1px solid #E5D3A8;}
+details{margin:6px 0 12px;}
+summary{cursor:pointer;color:var(--green);font-weight:600;font-size:13px;margin-bottom:8px;}
+.note{font-size:12px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--hair);padding-top:8px;}
+.foot{font-size:12px;color:var(--muted);margin:6px 2px 20px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>辅助气体流量计算（交互版）</h1>
+<div class="sub">辅助气体流量（喷嘴壅塞流）· 常数速查 ｜ 黄色格改数即时重算 ｜ 与桌面 Excel 版同源，全部常数已程序复算</div>
+
+<!-- ================= ② 气体流量 ================= -->
+<div class="card">
+<h2>辅助气体流量 — 喷嘴壅塞流</h2>
+<div class="inner">
+<div class="grid">
+  <div><label class="f">气体种类</label><select id="gas"><option>氮气</option><option>氧气</option><option>空气</option></select></div>
+  <div><label class="f">表压 P_g</label><input type="number" id="pg" value="16" step="0.5" min="0"><span class="unit">bar</span></div>
+  <div><label class="f">喷嘴孔径 d</label><input type="number" id="dnozzle" value="1.5" step="0.1" min="0.1"><span class="unit">mm</span></div>
+  <div><label class="f">出气占空比</label><input type="number" id="duty" value="40" step="5" min="1" max="100"><span class="unit">%</span></div>
+  <div><label class="f">切割速度 v</label><input type="number" id="speed" value="2" step="0.5" min="0.1"><span class="unit">m/min</span></div>
+</div>
+<details>
+<summary>高级参数（默认即可，换工况核算时修改）</summary>
+<div class="grid">
+  <div><label class="f">气体温度 T₀</label><input type="number" id="T0" value="293.15" step="0.5"><span class="unit">K</span></div>
+  <div><label class="f">流量系数 C_d</label><input type="number" id="Cd" value="0.85" step="0.01" min="0.3" max="1"><span class="unit"></span></div>
+  <div><label class="f">绝热指数 γ</label><input type="number" id="gam" value="1.4" step="0.05" min="1.1" max="1.67"><span class="unit"></span></div>
+</div>
+</details>
+<div class="checks">
+  <label><input type="checkbox" id="chk20"> 按 20℃ 基准换算（×1.08，用 ρ20/K20）</label>
+  <label><input type="checkbox" id="chkSub" checked> 亚音速自动修正（P绝&lt;1.92 bar 时改用亚音速孔口公式）</label>
+  <label><input type="checkbox" id="chkShow2" checked> 显示推导步骤</label>
+</div>
+<div class="badgerow">壅塞判定：<span class="badge ok" id="badge2">–</span>　<span style="color:var(--muted);font-size:12px">临界绝压 = 1.013/0.528 ≈ 1.92 bar（表压 0.92）；高压氮切割必壅塞</span></div>
+<div class="res">
+  <div class="box"><div class="v" id="r2_md">–</div><div class="k">质量流量 ṁ (g/s)</div></div>
+  <div class="box"><div class="v" id="r2_q">–</div><div class="k">标态流量 Q (L/min)</div></div>
+  <div class="box"><div class="v" id="r2_m3">–</div><div class="k">瞬时 (m³/h)</div></div>
+  <div class="box"><div class="v" id="r2_avg">–</div><div class="k">平均×占空比 (m³/h)</div></div>
+  <div class="box"><div class="v" id="r2_perm">–</div><div class="k">每米耗气 (L/m)</div></div>
+  <div class="box"><div class="v" id="r2_chk">–</div><div class="k">自检 K·d²·P (L/min)</div></div>
+</div>
+<table id="tab2">
+<thead><tr><th style="width:44px">步骤</th><th style="width:250px">公式</th><th style="width:90px">结果</th><th style="width:80px">单位</th><th style="width:190px">代入（本例）</th><th>依据 / 说明</th></tr></thead>
+<tbody>
+<tr><td class="st">S1</td><td class="sm">绝压 P_abs = P_g + 大气压</td><td class="num" id="d2_pabs">–</td><td class="sm">bar</td><td class="sm" id="d2s1">–</td><td class="sm">大气压 1.013 bar；工程近似可取 P_g+1</td></tr>
+<tr><td class="st">S2</td><td class="sm">壅塞判定：P_abs ≥ 1.92 bar ？</td><td class="num" id="d2_reg">–</td><td class="sm">—</td><td class="sm" id="d2s2">–</td><td class="sm">临界压力比 (2/(γ+1))^(γ/(γ−1)) = 0.528 → P₀临界 = 1.013/0.528</td></tr>
+<tr><td class="st">S3</td><td class="sm">壅塞质量流量 ṁ = C_d·(π/4)d²·P_abs·√(γ/(R_g·T₀))·(2/(γ+1))^((γ+1)/(2(γ−1)))</td><td class="num" id="d2_md">–</td><td class="sm">g/s</td><td class="sm" id="d2s3">–</td><td class="sm">能量方程→喉部速度、等熵关系→喉部密度、连续方程 ṁ=ρ*Av*；R_g 查③区表</td></tr>
+<tr><td class="st">S4</td><td class="sm">标态体积流量 Q = ṁ ÷ ρ × 60</td><td class="num" id="d2_q">–</td><td class="sm">L/min</td><td class="sm" id="d2s4">–</td><td class="sm">0℃/101.325kPa 标态；ṁ 取 g/s、ρ 取 g/L</td></tr>
+<tr><td class="st">S5</td><td class="sm">瞬时流量换算</td><td class="num" id="d2_m3">–</td><td class="sm">m³/h</td><td class="sm" id="d2s5">–</td><td class="sm">L/min → m³/h：×60÷1000</td></tr>
+<tr><td class="st">S6</td><td class="sm">平均流量 Q_avg = Q × 占空比</td><td class="num" id="d2_avg">–</td><td class="sm">m³/h</td><td class="sm" id="d2s6">–</td><td class="sm">空压机/变频选型依据，再留 20% 余量</td></tr>
+<tr><td class="st">S7</td><td class="sm">每米耗气 = Q ÷ v</td><td class="num" id="d2_perm">–</td><td class="sm">L/m</td><td class="sm" id="d2s7">–</td><td class="sm">成本核算口径</td></tr>
+<tr><td class="st">S8</td><td class="sm">自检：简化常数法 K·d²·P_abs</td><td class="num" id="d2_chk">–</td><td class="sm">L/min</td><td class="sm" id="d2s8">–</td><td class="sm">与 S4 应一致（差 &lt;0.5% 属常数舍入正常）</td></tr>
+</tbody>
+</table>
+<div class="note">避坑：SOP 压力基准——氧气薄板 0.5~1.2 bar、不锈钢高压氮 14~20 bar；亚音速修正参考（⌀1.5 氧气核算）：表压 0.2/0.5/0.8 bar → 实际/公式 ≈ 0.74/0.95/1.00；成本核算金标准 = 实测（串流量计，或气瓶压降法 40L@15MPa≈6m³）；误差来源 C_d±10%、T₀、管路压损、占空比。</div>
+</div>
+</div>
+
+<div class="card">
+<h2>气体常数与简化常数速查</h2>
+<div class="inner">
+<table>
+<thead><tr><th colspan="4">气体物理常数</th></tr>
+<tr><th>项目</th><th>数值</th><th>单位</th><th>含义与适用条件</th></tr></thead>
+<tbody>
+<tr><td>绝热指数 γ</td><td class="num">1.4</td><td class="sm">—</td><td class="sm">N₂/O₂/空气（双原子分子）通用</td></tr>
+<tr><td>临界压力比</td><td class="num">0.528</td><td class="sm">—</td><td class="sm">(2/(γ+1))^(γ/(γ−1)) = (5/6)^3.5；P_atm/P₀ 低于此值即壅塞</td></tr>
+<tr><td>P₀ 临界压力</td><td class="num">1.92</td><td class="sm">bar 绝</td><td class="sm">=1.013/0.528（表压 0.92）；以上壅塞、以下亚音速</td></tr>
+<tr><td>壅塞指数项</td><td class="num">0.5787</td><td class="sm">—</td><td class="sm">(2/(γ+1))^((γ+1)/(2(γ−1))) = (5/6)³；再 ×√γ = 0.6847</td></tr>
+<tr><td>喷嘴流量系数 C_d</td><td class="num">0.85</td><td class="sm">—</td><td class="sm">激光喷嘴，不确定度 ±10%</td></tr>
+<tr><td>通用气体常数 R</td><td class="num">8.314</td><td class="sm">J/(mol·K)</td><td class="sm">比气体常数 R_g = R / M</td></tr>
+</tbody>
+</table>
+<br>
+<table>
+<thead><tr><th colspan="6">气体物性与简化常数（0℃/101.325kPa 标态；Q(L/min) = K × d²(mm²) × P_abs(bar)，壅塞流适用）</th></tr>
+<tr><th>气体</th><th>R_g J/(kg·K)</th><th>ρ(0℃) g/L</th><th>ρ(20℃) g/L</th><th>K(0℃基准)</th><th>K(20℃基准)</th></tr></thead>
+<tbody>
+<tr><td>氮气</td><td class="num">296.8</td><td class="num">1.250</td><td class="num">1.165</td><td class="num">7.44</td><td class="num">7.98</td></tr>
+<tr><td>氧气</td><td class="num">259.8</td><td class="num">1.428</td><td class="num">1.331</td><td class="num">6.96</td><td class="num">7.47</td></tr>
+<tr><td>空气</td><td class="num">287.1</td><td class="num">1.293</td><td class="num">1.205</td><td class="num">7.32</td><td class="num">7.85</td></tr>
+</tbody>
+</table>
+<div class="note">口径：本表默认 0℃/101.325kPa（Nm³），20℃ 基准 = 0℃ 基准 × 1.08；出气占空比典型 30%~50%（含前后吹气与穿孔吹气）；校验例 ⌀2mm/21bar 氮气 → 625 L/min（物理公式与简化常数误差 &lt;0.1%）。</div>
+</div>
+</div>
+
+<div class="foot">固化模板 · 拆自 设备流量计算表20261219.html · 全部数值已程序复算 · 2026-12-23</div>
+</div>
+
+<script>
+
+const $=id=>document.getElementById(id);
+const GAS={'氮气':{Rg:296.8,r0:1.250,r20:1.165,K0:7.44,K20:7.98},
+           '氧气':{Rg:259.8,r0:1.428,r20:1.331,K0:6.96,K20:7.47},
+           '空气':{Rg:287.1,r0:1.293,r20:1.205,K0:7.32,K20:7.85}};
+const Patm=1.013;
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0;};
+const f1=x=>x.toFixed(1),f2=x=>x.toFixed(2),f3=x=>x.toFixed(3),f0=x=>String(Math.round(x));
+
+function calc2(){
+  const g=GAS[$('gas').value]||GAS['氮气'];
+  const Pg=num('pg'),d=num('dnozzle'),duty=num('duty')/100,v=num('speed');
+  const T0=num('T0')||293.15,Cd=num('Cd')||0.85,gam=num('gam')||1.4;
+  const Pabs=Pg+Patm;
+  const crit=Patm/Math.pow(2/(gam+1),gam/(gam-1));
+  const choked=Pabs>=crit;
+  const A=Math.PI/4*Math.pow(d/1000,2);
+  const mChoked=Cd*A*(Pabs*1e5)*Math.sqrt(gam/(g.Rg*T0))*Math.pow(2/(gam+1),(gam+1)/(2*(gam-1)));
+  let mdot,regime,cls;
+  if(choked){mdot=mChoked;regime='壅塞 ✓';cls='ok';}
+  else if($('chkSub').checked){
+    const r=Patm/Pabs,rho0=Pabs*1e5/(g.Rg*T0);
+    mdot=Cd*A*Math.sqrt(2*rho0*(Pabs*1e5)*gam/(gam-1)*(Math.pow(r,2/gam)-Math.pow(r,(gam+1)/gam)));
+    regime='亚音速 · 已修正';cls='warn';
+  }else{mdot=mChoked;regime='亚音速 · 未修正（偏大）';cls='warn';}
+  const use20=$('chk20').checked;
+  const rho=use20?g.r20:g.r0,K=use20?g.K20:g.K0;
+  const Q=mdot*1000/rho*60;
+  const m3h=Q*0.06,avg=m3h*duty,perm=v>0?Q/v:0;
+  const Qchk=K*d*d*Pabs;
+  const b=$('badge2');b.textContent=regime;b.className='badge '+cls;
+  $('r2_md').textContent=f2(mdot*1000);$('r2_q').textContent=f1(Q);
+  $('r2_m3').textContent=f2(m3h);$('r2_avg').textContent=f2(avg);
+  $('r2_perm').textContent=f0(perm);$('r2_chk').textContent=f1(Qchk);
+  $('d2_pabs').textContent=f2(Pabs);$('d2_reg').textContent=choked?'壅塞':'亚音速';
+  $('d2_md').textContent=f2(mdot*1000);$('d2_q').textContent=f1(Q);
+  $('d2_m3').textContent=f2(m3h);$('d2_avg').textContent=f2(avg);
+  $('d2_perm').textContent=f0(perm);$('d2_chk').textContent=f1(Qchk);
+  $('d2s1').textContent=Pg+' + '+Patm+' = '+f2(Pabs)+' bar';
+  $('d2s2').textContent=f2(Pabs)+' vs 临界 '+f2(crit)+' → '+(choked?'壅塞':'亚音速');
+  $('d2s3').textContent=choked
+    ?Cd+'×0.785×('+d+'/1000)²×'+f0(Pabs*1e5)+'Pa → '+f2(mdot*1000)+' g/s'
+    :'亚音速孔口方程 → '+f2(mdot*1000)+' g/s';
+  $('d2s4').textContent=f2(mdot*1000)+'×60/'+rho+' = '+f1(Q)+' L/min';
+  $('d2s5').textContent=f1(Q)+'×0.06 = '+f2(m3h)+' m³/h';
+  $('d2s6').textContent=f2(m3h)+'×'+f0(duty*100)+'% = '+f2(avg)+' m³/h';
+  $('d2s7').textContent=f1(Q)+'÷'+v+' = '+f0(perm)+' L/m';
+  $('d2s8').textContent=K+'×'+d+'²×'+f2(Pabs)+' = '+f1(Qchk)+' L/min';
+}
+
+function recalc(){calc2();}
+document.querySelectorAll('input,select').forEach(el=>{
+  el.addEventListener('input',recalc);
+  el.addEventListener('change',recalc);
+});
+$('chkShow2').addEventListener('change',()=>$('tab2').style.display=$('chkShow2').checked?'':'none');
+recalc();
+</script>
+</body>
+</html>
